@@ -1,0 +1,528 @@
+# Cahier de révision • Questions et réponses
+
+[Accueil](../README.md) · [Guide détaillé](Guide-des-livrables.md)
+
+Réponds à voix haute en français, puis ouvre la réponse. Les questions reprennent les échanges de travail des livrables 1 à 3. Les formulations sont corrigées et regroupées par thème.
+
+🔵 Domaine · 🟣 Cas d’utilisation · 🟠 Port · 🟡 Adaptateur · ⚫ Composition
+
+[1. Règles métier](#metier) · [2. Responsabilités](#roles) · [3. Diagrammes](#diagrammes) · [4. Paiement](#paiement) · [5. Pannes](#pannes)
+
+<a id="metier"></a>
+
+## 1. Livrable 1 — Commandes et règles métier
+
+*Pista · Distingue lo que haces de cómo queda el pedido.*
+
+<details>
+<summary>1. Quel est l’élément central du module ?</summary>
+
+La commande (Order). Elle regroupe les articles, les quantités et son état. Le client demande des actions sur cette commande.
+
+</details>
+
+<details>
+<summary>2. Quand le panier devient-il une commande ?</summary>
+
+Dans notre exemple, au moment où le client confirme son panier et où le système crée la commande. Elle existe avant le paiement. La gestion du panier reste hors du périmètre obligatoire.
+
+</details>
+
+<details>
+<summary>3. Retirer un article du panier, est-ce annuler la commande ?</summary>
+
+Non. Retirer un article change la sélection. Annuler une commande existante change son état et conserve son identifiant.
+
+</details>
+
+<details>
+<summary>4. Faut-il gérer le mot de passe, trois essais, le blocage de 15 minutes et le stock ?</summary>
+
+Ces fonctions figuraient dans le croquis initial. Le TP se concentre sur la gestion des commandes et ne les exige pas.
+
+</details>
+
+<details>
+<summary>5. Quelle différence entre une action, un état et une règle ?</summary>
+
+Payer est une action. PAID est le résultat d’un paiement confirmé. Exiger CREATED avant un nouveau paiement est une règle métier.
+
+</details>
+
+<details>
+<summary>6. Quelles sont les cinq fonctionnalités obligatoires ?</summary>
+
+Créer une commande, consulter une commande par son identifiant, lister les commandes par état, payer et annuler une commande.
+
+</details>
+
+<details>
+<summary>7. Quels sont les cinq états autorisés ?</summary>
+
+CREATED (créée), PAID (payée), SHIPPED (expédiée), DELIVERED (livrée), CANCELLED (annulée). Refuser tout autre état.
+
+</details>
+
+<details>
+<summary>8. Pourquoi ne pas compter expédier et livrer parmi les cinq fonctionnalités ?</summary>
+
+Le TP reconnaît les états SHIPPED et DELIVERED. Les actions demandées incluent consulter et lister, qui ne modifient aucun état.
+
+</details>
+
+<details>
+<summary>9. Quelles sont les deux conditions de création ?</summary>
+
+Au moins un article et une quantité strictement positive pour chaque ligne. Un ordinateur en quantité 0 ou une souris en quantité −2 rend la commande invalide.
+
+</details>
+
+<details>
+<summary>10. La règle « être créée avant d’être payée » concerne-t-elle la création ?</summary>
+
+Elle s’applique au paiement. Elle indique à quel moment une commande existante peut être débitée.
+
+</details>
+
+<details>
+<summary>11. Quelle différence entre consulter et lister ?</summary>
+
+Consulter vise une commande précise par son identifiant. Lister renvoie les commandes qui correspondent à un état.
+
+</details>
+
+<details>
+<summary>12. Que se passe-t-il si ORD-1042 est introuvable ?</summary>
+
+Signaler que la commande est introuvable. Le processus de paiement s’arrête avant le débit.
+
+</details>
+
+<details>
+<summary>13. Un filtre inconnu et une liste vide donnent-ils la même réponse ?</summary>
+
+Non. INVENTED est un état invalide. DELIVERED est valide même si aucune commande n’a été livrée. Le résultat est alors une liste vide [].
+
+</details>
+
+<details>
+<summary>14. Une commande payée est-elle déjà expédiée ?</summary>
+
+Non. Après confirmation du paiement, CREATED devient PAID. Le produit peut encore se trouver dans l’entrepôt.
+
+</details>
+
+<details>
+<summary>15. Peut-on annuler une commande payée si elle n’est pas expédiée ?</summary>
+
+Non, selon les règles de cette boutique. PAID, SHIPPED et DELIVERED interdisent tous l’annulation.
+
+</details>
+
+<details>
+<summary>16. Dans quel état peut-on annuler ? Quel est le résultat ?</summary>
+
+CREATED permet l’annulation. La commande passe à CANCELLED. Elle ne revient pas à CREATED et ne disparaît pas.
+
+</details>
+
+<details>
+<summary>17. Peut-on payer, modifier ou annuler à nouveau une commande annulée ?</summary>
+
+Elle ne peut être ni payée ni modifiée. Une nouvelle demande d’annulation ne produit aucune nouvelle transition. Le TP ne précise pas le message à retourner pour cette répétition.
+
+</details>
+
+
+<a id="roles"></a>
+
+## 2. Livrable 1 — Carte des responsabilités
+
+*Pista · Pregúntate quién decide, quién coordina, quién define, quién ejecuta y quién conecta.*
+
+<details>
+<summary>18. Que connaît le domaine ?</summary>
+
+🔵 Les commandes, les lignes de commande, les quantités, les états et les transitions autorisées. Il protège par exemple la règle qui interdit le paiement après annulation.
+
+</details>
+
+<details>
+<summary>19. Le domaine doit-il connaître PostgreSQL, Stripe, HTTP ou l’interface graphique ?</summary>
+
+Non. Les règles doivent pouvoir être testées indépendamment de ces technologies. Changer le stockage ne change pas les conditions de paiement.
+
+</details>
+
+<details>
+<summary>20. Créer une commande est-il un exemple de règle métier ?</summary>
+
+Créer est un cas d’utilisation. Exiger au moins un produit est une règle du domaine.
+
+</details>
+
+<details>
+<summary>21. Quelle est la responsabilité de PayOrder ?</summary>
+
+🟣 Coordonner les étapes du paiement. Il demande la lecture, consulte le domaine, sollicite le débit et demande la sauvegarde après confirmation.
+
+</details>
+
+<details>
+<summary>22. Que connaît le cas d’utilisation ?</summary>
+
+Le domaine et les contrats nécessaires. Il peut demander un paiement sans connaître l’API de Stripe ni les requêtes SQL.
+
+</details>
+
+<details>
+<summary>23. Que définit un port ?</summary>
+
+🟠 Un contrat qui précise les opérations, leurs entrées, leurs résultats et les erreurs possibles. Il laisse le choix de la technologie à l’extérieur du cœur.
+
+</details>
+
+<details>
+<summary>24. Quelle différence entre une requête et un port ?</summary>
+
+Une requête est une demande particulière. Le port décrit les opérations disponibles pour traiter des demandes de ce type.
+
+</details>
+
+<details>
+<summary>25. Comment reconnaître un port d’entrée et un port de sortie ?</summary>
+
+Depuis le cœur, une entrée expose une action que l’extérieur peut demander. Une sortie décrit un service dont l’application a besoin.
+
+</details>
+
+<details>
+<summary>26. Pourquoi une lecture utilise-t-elle un port de sortie alors que les données reviennent dans l’application ?</summary>
+
+C’est le cœur qui demande le service de lecture. La réponse revient ensuite vers lui. La direction des données retournées ne change pas le rôle du port.
+
+</details>
+
+<details>
+<summary>27. Quels sont les deux ports de sortie utilisés pour payer ?</summary>
+
+OrderRepository pour récupérer et sauvegarder la commande. PaymentGateway pour demander le paiement.
+
+</details>
+
+<details>
+<summary>28. Que reçoit et retourne get() ?</summary>
+
+L’identifiant en entrée, par exemple ORD-1042. En cas de succès, la commande complète en sortie. La seule liste des produits ne permettrait pas de vérifier l’état.
+
+</details>
+
+<details>
+<summary>29. Que reçoit et retourne save() ?</summary>
+
+La commande complète à enregistrer. Le contrat Python proposé ne retourne aucune valeur utile (None). Un échec peut être signalé par une erreur.
+
+</details>
+
+<details>
+<summary>30. Que reçoit et retourne list() ?</summary>
+
+Pour filtrer, on fournit un état. On reçoit une liste de commandes, éventuellement vide. L’exemple de contrat du TP rend le filtre facultatif.
+
+</details>
+
+<details>
+<summary>31. Qui écrit les instructions SQL ?</summary>
+
+🟡 L’adaptateur PostgreSQL met en œuvre les opérations du dépôt. Le port reste indépendant des requêtes SQL.
+
+</details>
+
+<details>
+<summary>32. Un adaptateur décide-t-il si une commande peut être annulée ?</summary>
+
+Non. Il peut détecter une erreur technique. La décision métier appartient au domaine dans notre conception.
+
+</details>
+
+<details>
+<summary>33. Quels fichiers correspondent aux adaptateurs ?</summary>
+
+http_controller.py reçoit les demandes. memory_order_repository.py stocke les commandes en mémoire. fake_payment_gateway.py simule les paiements.
+
+</details>
+
+<details>
+<summary>34. L’API est-elle la composition ?</summary>
+
+Non. L’API expose les opérations. Le contrôleur HTTP est un adaptateur d’entrée. La composition choisit et assemble les composants au démarrage.
+
+</details>
+
+<details>
+<summary>35. Qui choisit entre mémoire et PostgreSQL, ou entre faux paiement et Stripe ?</summary>
+
+⚫ La composition choisit les implémentations et les fournit aux cas d’utilisation. Elle connaît les composants à assembler sans définir les règles métier.
+
+</details>
+
+<details>
+<summary>36. Faut-il créer bootstrap.py, main.py et factory.py ?</summary>
+
+Non. Ce sont des emplacements possibles pour la composition. Dans notre exemple, bootstrap.py remplit ce rôle.
+
+</details>
+
+<details>
+<summary>37. Quelle différence entre connecter et coordonner ?</summary>
+
+⚫ La composition connecte les outils au démarrage. 🟣 CancelOrder coordonne les étapes chaque fois qu’un client demande une annulation.
+
+</details>
+
+<details>
+<summary>38. Que signifie injecter une dépendance ?</summary>
+
+Fournir à PayOrder une instance du dépôt et du service de paiement au moment de sa construction. PayOrder les utilise via leurs contrats.
+
+</details>
+
+
+<a id="diagrammes"></a>
+
+## 3. Livrable 2 — Lire les diagrammes
+
+*Pista · Sigue las flechas según la leyenda de cada diagrama.*
+
+<details>
+<summary>39. Que montre le premier dessin du client et de son panier ?</summary>
+
+Le flux fonctionnel montre les choix du client. Le diagramme d’architecture montre aussi les composants, leurs responsabilités, les dépendances et le traitement des erreurs.
+
+</details>
+
+<details>
+<summary>40. Pourquoi certaines cases sont-elles au même niveau ?</summary>
+
+La hauteur d’une case ne suffit pas à identifier sa couche. Lire les regroupements, les couleurs et les flèches. La composition peut configurer à la fois PayOrder et un adaptateur.
+
+</details>
+
+<details>
+<summary>41. Pourquoi ne pas placer bootstrap.py entre le client et le contrôleur ?</summary>
+
+La composition prépare les connexions au démarrage. Une requête ordinaire arrive au contrôleur sans repasser par la configuration.
+
+</details>
+
+<details>
+<summary>42. Quelle différence entre flux d’exécution et dépendance ?</summary>
+
+Le flux montre l’ordre des opérations. Une flèche de dépendance va du composant qui utilise un autre élément vers celui dont il dépend.
+
+</details>
+
+<details>
+<summary>43. Qui dépend de qui entre PayOrder et Order ?</summary>
+
+PayOrder dépend de Order pour appliquer les règles. Order peut les appliquer sans connaître PayOrder.
+
+</details>
+
+<details>
+<summary>44. Qui dépend de qui entre MemoryOrderRepository et OrderRepository ?</summary>
+
+L’adaptateur implémente le contrat. La flèche de dépendance va de MemoryOrderRepository vers OrderRepository.
+
+</details>
+
+<details>
+<summary>45. PayOrder dépend-il directement de MemoryOrderRepository ?</summary>
+
+Non. PayOrder utilise OrderRepository. L’adaptateur concret est choisi au démarrage. Cela permet de remplacer la mémoire par PostgreSQL sans réécrire PayOrder.
+
+</details>
+
+<details>
+<summary>46. Le port appelle-t-il lui-même l’adaptateur ?</summary>
+
+Le port décrit une opération. À l’exécution, PayOrder appelle la méthode de l’objet injecté à travers ce contrat. Cet objet réalise la recherche ou la sauvegarde.
+
+</details>
+
+<details>
+<summary>47. Que signifie ici l’inversion des dépendances ?</summary>
+
+Le cas d’utilisation et l’adaptateur dépendent tous deux de l’abstraction définie pour le cœur. Le cœur n’importe pas l’implémentation technique.
+
+</details>
+
+<details>
+<summary>48. Exercice : qui fait quoi pour annuler une commande PAID ?</summary>
+
+🟣 CancelOrder coordonne. 🟠 OrderRepository définit get(). 🟡 MemoryOrderRepository retrouve la commande. 🔵 Order refuse l’annulation. Aucun changement d’état n’est sauvegardé.
+
+</details>
+
+
+<a id="paiement"></a>
+
+## 4. Livrable 3 — Paiement de 89,90 $
+
+*Pista · Explica en voz alta el recorrido de ORD-1042 desde el clic hasta la confirmación.*
+
+<details>
+<summary>49. Qui reçoit la requête HTTP ?</summary>
+
+🟡 HttpController, dans http_controller.py. C’est l’adaptateur d’entrée, distinct du port de paiement.
+
+</details>
+
+<details>
+<summary>50. Quelle différence entre HTTP, JSON, Python et Java ?</summary>
+
+HTTP est un protocole de communication. JSON est un format de données. Python et Java sont des langages de programmation. Le TP prend ici Python comme exemple.
+
+</details>
+
+<details>
+<summary>51. Comment les données sont-elles transformées ?</summary>
+
+Le contrôleur extrait ORD-1042 et le montant du JSON. Il construit une instruction interne destinée à PayOrder. PayOrderCommand est un nom possible pour cette structure.
+
+</details>
+
+<details>
+<summary>52. Quelle différence entre la commande du client et une commande interne ?</summary>
+
+Order représente le bon de commande existant. L’instruction interne exprime une action à réaliser sur ce bon, ici le payer.
+
+</details>
+
+<details>
+<summary>53. Que fait PayOrder en premier ?</summary>
+
+Il demande OrderRepository.get("ORD-1042") pour retrouver la commande et connaître son état avant tout débit.
+
+</details>
+
+<details>
+<summary>54. Où et quand vérifie-t-on que le paiement est autorisé ?</summary>
+
+🔵 Dans Order, à la demande de PayOrder, avant charge(). Pour un nouveau paiement, l’état doit être CREATED. Si la commande est CANCELLED, le paiement est refusé.
+
+</details>
+
+<details>
+<summary>55. Quel port et quelle opération demandent le débit ?</summary>
+
+🟠 PaymentGateway définit charge(). 🟣 PayOrder appelle cette opération avec l’identifiant, le montant et la clé d’idempotence.
+
+</details>
+
+<details>
+<summary>56. Quelle différence entre PaymentGateway, FakePaymentGateway et StripePaymentGateway ?</summary>
+
+Le premier est le contrat. Le deuxième simule un paiement pendant les tests. Le troisième est un exemple d’adaptateur qui contacte Stripe pour effectuer un débit réel.
+
+</details>
+
+<details>
+<summary>57. Qui sauvegarde après confirmation ?</summary>
+
+Order passe à PAID. PayOrder demande OrderRepository.save(). MemoryOrderRepository exécute la sauvegarde en mémoire ou PostgresOrderRepository dans PostgreSQL, selon la configuration.
+
+</details>
+
+<details>
+<summary>58. Quelle réponse revient à l’interface après la sauvegarde ?</summary>
+
+« Votre paiement de 89,90 $ pour la commande ORD-1042 a été confirmé. Votre commande est maintenant à l’état PAID. »
+
+</details>
+
+
+<a id="pannes"></a>
+
+## 5. Livrables 2 et 3 — Erreurs et idempotence
+
+*Pista · Antes de responder, identifica si el cobro está confirmado, descartado o pendiente de verificación.*
+
+<details>
+<summary>59. Si la lecture échoue, peut-on débiter le client ?</summary>
+
+Non. L’état de la commande ne peut pas être vérifié. Interrompre le traitement et signaler que la consultation est momentanément impossible.
+
+</details>
+
+<details>
+<summary>60. Que faire si le service de paiement est indisponible et qu’aucun débit n’a eu lieu ?</summary>
+
+La commande reste CREATED. « Le service de paiement est temporairement indisponible. Aucun montant n’a été débité. Veuillez réessayer plus tard. »
+
+</details>
+
+<details>
+<summary>61. Une absence de réponse prouve-t-elle que le client n’a pas payé ?</summary>
+
+Non. Le fournisseur a pu traiter le débit avant la coupure. Vérifier le statut du paiement et éviter toute nouvelle demande indépendante pendant cette vérification.
+
+</details>
+
+<details>
+<summary>62. Que se passe-t-il si le paiement réussit mais que save() échoue ?</summary>
+
+Le client a été débité. L’objet en cours peut être PAID alors que l’état enregistré est encore CREATED. Une nouvelle demande indépendante pourrait entraîner un double débit.
+
+</details>
+
+<details>
+<summary>63. Quel serait le total de deux débits de 89,90 $ ?</summary>
+
+179,80 $. Le montant attendu pour cette commande reste 89,90 $.
+
+</details>
+
+<details>
+<summary>64. Faut-il relancer save() ou charge() après un débit confirmé ?</summary>
+
+Reprendre save() avec l’état PAID. Conserver une référence durable du paiement pour pouvoir retrouver la confirmation en cas de panne. Ne pas demander de nouveau débit.
+
+</details>
+
+<details>
+<summary>65. Quel message afficher en cas de sauvegarde impossible après le débit ?</summary>
+
+« Votre paiement est confirmé. Un problème technique empêche la mise à jour de votre commande. Veuillez ne pas effectuer un nouveau paiement. » Éviter d’exposer un message SQL.
+
+</details>
+
+<details>
+<summary>66. Désactiver le bouton suffit-il à éviter deux débits ?</summary>
+
+Non. Une seconde demande peut venir d’un téléphone, d’un autre onglet ou d’une relance réseau. L’interface facilite l’usage. L’application doit aussi protéger le paiement.
+
+</details>
+
+<details>
+<summary>67. Que signifie idempotence ?</summary>
+
+Répéter la même opération ne doit pas produire d’effet supplémentaire. Exemple : trois tentatives du même paiement avec PAY-1042-01 doivent aboutir à un seul débit de 89,90 $.
+
+</details>
+
+<details>
+<summary>68. Faut-il changer de clé à chaque tentative ?</summary>
+
+Non. Réutiliser la même clé pour la même opération. Le fournisseur doit prendre en charge cette protection et l’application doit éviter d’enregistrer deux fois la confirmation.
+
+</details>
+
+<details>
+<summary>69. Quelle différence entre répéter une opération et demander un nouveau paiement ?</summary>
+
+Une répétition reconnue reprend le résultat déjà obtenu. Une nouvelle demande sur une commande PAID doit être refusée. La seule vérification de l’état ne suffit pas face à deux demandes simultanées.
+
+</details>
+
+
