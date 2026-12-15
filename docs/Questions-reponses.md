@@ -2,11 +2,11 @@
 
 [Accueil](../README.md) · [Guide détaillé](Guide-des-livrables.md)
 
-Réponds à voix haute en français, puis ouvre la réponse. Les questions reprennent les échanges de travail des livrables 1 à 3. Les formulations sont corrigées et regroupées par thème.
+Réponds à voix haute en français, puis ouvre la réponse. Les questions reprennent les échanges de travail des livrables 1 à 4. Les formulations sont corrigées et regroupées par thème.
 
 🔵 Domaine · 🟣 Cas d’utilisation · 🟠 Port · 🟡 Adaptateur · ⚫ Composition
 
-[1. Règles métier](#metier) · [2. Responsabilités](#roles) · [3. Diagrammes](#diagrammes) · [4. Paiement](#paiement) · [5. Pannes](#pannes)
+[1. Règles métier](#metier) · [2. Responsabilités](#roles) · [3. Diagrammes](#diagrammes) · [4. Paiement](#paiement) · [5. Pannes](#pannes) · [6. Contrats et dépendances](#contrats)
 
 <a id="metier"></a>
 
@@ -522,6 +522,252 @@ Non. Réutiliser la même clé pour la même opération. Le fournisseur doit pre
 <summary>69. Quelle différence entre répéter une opération et demander un nouveau paiement ?</summary>
 
 Une répétition reconnue reprend le résultat déjà obtenu. Une nouvelle demande sur une commande PAID doit être refusée. La seule vérification de l’état ne suffit pas face à deux demandes simultanées.
+
+</details>
+
+
+<a id="contrats"></a>
+
+## 6. Livrable 4 — Contrats et dépendances
+
+[Revoir les diagrammes](Livrable-4.md) · [PDF](Livrable-4-Claudia-Florez.pdf)
+
+*Pista · Para cada puerto, identifica quién solicita la operación, quién la implementa y qué datos intercambian.*
+
+### OrderRepository
+
+<details>
+<summary>70. Pourquoi OrderRepository est-il un port ?</summary>
+
+Il décrit le service de persistance attendu, sans imposer de base de données. Le contrat indique les opérations, les entrées, les sorties et les erreurs possibles.
+
+</details>
+
+<details>
+<summary>71. Les cinq cas d’utilisation utilisent-ils le même dépôt ?</summary>
+
+Oui, dans notre conception. Chaque cas choisit seulement les opérations dont il a besoin.
+
+</details>
+
+<details>
+<summary>72. Pourquoi CreateOrder utilise-t-il save() ?</summary>
+
+Il vient de construire une commande valide. Il doit l’enregistrer pour qu’elle soit consultable ensuite.
+
+</details>
+
+<details>
+<summary>73. GetOrder ou ListOrders pour rechercher ORD-1042 ?</summary>
+
+GetOrder appelle get("ORD-1042"). ListOrders convient à une recherche par état.
+
+</details>
+
+<details>
+<summary>74. Faut-il appeler get() pour chaque résultat de list() ?</summary>
+
+Non. Notre contrat renvoie directement les commandes complètes. Une requête par identifiant serait superflue.
+
+</details>
+
+<details>
+<summary>75. Quand PayOrder et CancelOrder appellent-ils save() ?</summary>
+
+Les deux commencent par get(). PayOrder sauvegarde après confirmation du paiement. CancelOrder sauvegarde après une annulation autorisée. Une opération refusée ne modifie pas la commande.
+
+</details>
+
+<details>
+<summary>76. Qui implémente le port de persistance ?</summary>
+
+MemoryOrderRepository conserve les commandes en mémoire. PostgresOrderRepository est l’exemple d’adaptateur pour PostgreSQL.
+
+</details>
+
+<details>
+<summary>77. Pourquoi get() ne renvoie-t-il pas seulement l’état ?</summary>
+
+La commande complète permet aussi de consulter les articles et les quantités, puis de vérifier le montant à payer.
+
+</details>
+
+<details>
+<summary>78. Que faire si get("ORD-5555") ne trouve rien ?</summary>
+
+Dans notre contrat, signaler une commande introuvable (OrderNotFound). On cherche une seule commande précise.
+
+</details>
+
+<details>
+<summary>79. Pourquoi save() reçoit-il la commande complète ?</summary>
+
+L’identifiant indique quelle commande modifier. L’objet mis à jour indique quelles données enregistrer, par exemple le nouvel état PAID.
+
+</details>
+
+<details>
+<summary>80. Si save() renvoie None, est-ce un échec ?</summary>
+
+Non. Aucune valeur de retour n’est prévue en cas de succès. Une erreur de persistance signale un échec de lecture ou d’écriture.
+
+</details>
+
+<details>
+<summary>81. Que vaut list("CREATED") si aucune commande ne correspond ?</summary>
+
+Une liste vide []. C’est un résultat valide, distinct de None.
+
+</details>
+
+<details>
+<summary>82. Que faire avec list("INVENTED") ?</summary>
+
+Refuser l’état inconnu. Dans notre conception, le cas d’utilisation valide le filtre avant d’appeler le dépôt.
+
+</details>
+
+<details>
+<summary>83. Si save() échoue après un débit, est-ce une erreur de paiement ?</summary>
+
+Non. Le débit a réussi. C’est la persistance qui a échoué. Il faut reprendre la sauvegarde sans débiter à nouveau.
+
+</details>
+
+### PaymentGateway
+
+<details>
+<summary>84. Pourquoi PayOrder est-il le seul utilisateur de PaymentGateway ici ?</summary>
+
+Le module demande un débit uniquement pour le paiement. L’annulation d’une commande payée est interdite. Aucun remboursement n’est prévu.
+
+</details>
+
+<details>
+<summary>85. Quel adaptateur utiliser pendant les tests ?</summary>
+
+FakePaymentGateway simule le paiement. StripePaymentGateway illustre la communication avec un prestataire réel. Tous deux respectent PaymentGateway.
+
+</details>
+
+<details>
+<summary>86. Quels paramètres charge() reçoit-il en dehors de self ?</summary>
+
+order_id identifie la commande, amount indique le montant et idempotency_key identifie une même opération lors de ses tentatives successives.
+
+</details>
+
+<details>
+<summary>87. Comment représenter 89,90 $ avec un entier ?</summary>
+
+Nous choisissons les cents comme unité. Le montant est donc 8990. L’unité doit être connue des deux côtés du contrat.
+
+</details>
+
+<details>
+<summary>88. Que retourne charge() en cas de succès ?</summary>
+
+Une confirmation avec une référence de transaction. Il s’agit du résultat du débit. L’enregistrement de la commande reste à effectuer.
+
+</details>
+
+<details>
+<summary>89. Quelle différence entre PAY-1042-01 et TXN-789456 ?</summary>
+
+La première valeur est une clé d’idempotence envoyée au prestataire. La seconde est une référence de transaction reçue en retour pour retrouver le paiement.
+
+</details>
+
+<details>
+<summary>90. Comment distinguer fonds insuffisants, service déconnecté et réponse trop lente ?</summary>
+
+Fonds insuffisants : paiement refusé. Service déconnecté : service indisponible. Délai dépassé : résultat potentiellement inconnu.
+
+</details>
+
+<details>
+<summary>91. Que faire après un délai d’attente dépassé ?</summary>
+
+Vérifier le statut auprès du fournisseur. Si la même demande est répétée, réutiliser sa clé d’idempotence. Un délai dépassé ne prouve pas l’absence de débit.
+
+</details>
+
+### PayOrderUseCase et direction des dépendances
+
+<details>
+<summary>92. Que définit un port d’entrée ?</summary>
+
+Une action offerte par l’application à ses utilisateurs externes. PayOrderUseCase est le nom proposé pour le contrat de paiement entrant.
+
+</details>
+
+<details>
+<summary>93. Qui utilise et qui implémente PayOrderUseCase ?</summary>
+
+HttpController utilise le contrat. PayOrder implémente l’opération demandée. Le contrôleur traduit les données HTTP avant l’appel.
+
+</details>
+
+<details>
+<summary>94. Pourquoi PayOrder utilise-t-il aussi des ports de sortie ?</summary>
+
+Il offre l’opération de paiement au contrôleur et demande deux services pour l’exécuter : la persistance et le débit.
+
+</details>
+
+<details>
+<summary>95. Que contient PayOrderCommand ?</summary>
+
+L’identifiant, le montant et la clé d’idempotence. Les identifiants de connexion à la base et le nom du fournisseur restent hors de cette instruction.
+
+</details>
+
+<details>
+<summary>96. Pourquoi vérifier le montant reçu ?</summary>
+
+Pour que le montant demandé corresponde au total de la commande enregistrée. En cas d’écart, interrompre le traitement avant le débit.
+
+</details>
+
+<details>
+<summary>97. Que reçoit HttpController après un paiement réussi ?</summary>
+
+L’identifiant ORD-1042, l’état PAID, le montant de 89,90 $ et la référence de transaction. Les instructions SQL ne font pas partie de la réponse.
+
+</details>
+
+<details>
+<summary>98. Comment distinguer une commande introuvable d’une commande annulée ?</summary>
+
+Une commande introuvable ne peut pas être récupérée. Une commande CANCELLED existe, mais son état interdit le paiement.
+
+</details>
+
+<details>
+<summary>99. Quelles erreurs PayOrderUseCase doit-il communiquer ?</summary>
+
+Commande introuvable, état incompatible, montant incorrect, paiement refusé, indisponibilité du prestataire, délai dépassé ou panne du dépôt. Distinguer une panne avant le débit d’un échec de sauvegarde après le débit.
+
+</details>
+
+<details>
+<summary>100. Pourquoi PayOrder dépend-il de PaymentGateway ?</summary>
+
+Le contrat définit le service de paiement attendu. La composition peut fournir un autre adaptateur compatible sans modifier la coordination du paiement.
+
+</details>
+
+<details>
+<summary>101. Pourquoi PayOrder dépend-il d’OrderRepository ?</summary>
+
+Le contrat de persistance reste stable lorsque le stockage change. La composition remplace l’adaptateur en mémoire par celui de PostgreSQL. Le domaine reste indépendant du stockage.
+
+</details>
+
+<details>
+<summary>102. Comment lire les flèches courbes ?</summary>
+
+Elles pointent vers le contrat. Le verbe « utilise » indique qui demande le service. Le verbe « implémente » indique qui réalise l’opération. Elles ne donnent pas l’ordre chronologique des appels.
 
 </details>
 

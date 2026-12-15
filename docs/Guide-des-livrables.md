@@ -1,4 +1,4 @@
-# Gestion des commandes • Guide des livrables 1 à 3
+# Gestion des commandes • Guide des livrables 1 à 4
 
 Claudia Florez · [Retour au projet](../README.md)
 
@@ -84,3 +84,10 @@ Un client demande à payer **89,90 $**. Le scénario décrit le comportement att
 | Débit confirmé, échec de `save()` | Conserver la référence du paiement et reprendre la sauvegarde sans nouveau débit. | Paiement confirmé. La mise à jour de votre commande a échoué. Ne payez pas de nouveau. |
 
 **Pourquoi réutiliser la clé d’idempotence ?** Après un débit confirmé, le dépôt peut encore indiquer `CREATED`. Une simple lecture ne suffit donc pas à exclure un deuxième débit. Si la même demande doit être retransmise, la même clé permet au fournisseur qui prend en charge l’idempotence de reconnaître l’opération initiale. Lorsque le débit est déjà confirmé, seule la sauvegarde doit être reprise.
+
+## 4. Contrats et dépendances
+
+[Étudier les trois contrats et les diagrammes](Livrable-4.md) · [Réviser les questions 70 à 102](Questions-reponses.md#contrats)
+
+Le livrable 4 précise le diagramme du livrable 2 en introduisant le port d’entrée proposé `PayOrderUseCase`. Le contrôleur appelle le cas d’utilisation à travers cette interface. Les deux ports de sortie restent inchangés.
+

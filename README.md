@@ -10,19 +10,20 @@ Le module devra permettre de créer une commande, de la consulter par identifian
 
 ## Dossier de conception
 
-**[Réviser les livrables 1 à 3 • 69 questions et réponses](docs/Questions-reponses.md)**
+**[Réviser les livrables 1 à 4 • 102 questions et réponses](docs/Questions-reponses.md)**
 
-Cliquez sur une question pour afficher sa réponse. Les cinq sections couvrent les règles métier, les responsabilités, les diagrammes, le paiement et les pannes.
+Cliquez sur une question pour afficher sa réponse. Les six sections couvrent les règles métier, les responsabilités, les diagrammes, le paiement, les pannes et les contrats.
 
-[Lire le guide détaillé des trois livrables](docs/Guide-des-livrables.md)
+[Lire le guide détaillé des quatre livrables](docs/Guide-des-livrables.md)
 
 | Livrable | Document | Version modifiable |
 |---|---|---|
 | 1. Carte des responsabilités | [PDF](docs/Livrable-1-Claudia-Florez.pdf) | — |
 | 2. Diagramme d’architecture | [PDF](docs/Livrable-2-Claudia-Florez.pdf) | [PowerPoint](docs/Livrable-2-Claudia-Florez.pptx) |
 | 3. Parcours d’une commande | [PDF](docs/Livrable-3-Claudia-Florez.pdf) | [PowerPoint](docs/Livrable-3-Claudia-Florez.pptx) |
+| 4. Contrats et dépendances | [PDF](docs/Livrable-4-Claudia-Florez.pdf) | [PowerPoint](docs/Livrable-4-Claudia-Florez.pptx) |
 
-Les trois premiers livrables décrivent la conception. L’implémentation et les tests restent à réaliser.
+Les quatre premiers livrables décrivent la conception. L’implémentation et les tests restent à réaliser.
 
 ### 1. Carte des responsabilités
 
@@ -38,13 +39,20 @@ Les quatre planches présentent les couches de la boutique, le parcours du paiem
 
 Le scénario suit le paiement de **89,90 $** pour la commande **ORD-1042**, de la requête HTTP à la réponse au client. Il distingue une panne avant le débit d’un échec de sauvegarde après confirmation.
 
+### 4. Contrats et dépendances
+
+[Voir les six planches et les explications](docs/Livrable-4.md) · [Questions 70 à 102](docs/Questions-reponses.md#contrats)
+
+![Les trois contrats et leurs dépendances](docs/diagrammes/L4-1.png)
+
 ## Avancement
 
 - [x] 1. Carte des responsabilités
 - [x] 2. Diagramme d’architecture
 - [x] 3. Parcours d’une commande
-- [ ] 4. Contrats et dépendances
+- [x] 4. Contrats et dépendances
 - [ ] 5. Implémentation minimale
 - [ ] 6. Tests d’architecture et de comportement
 - [ ] 7. Remplacement d’un adaptateur
 - [ ] 8. Présentation
+
