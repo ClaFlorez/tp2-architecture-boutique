@@ -2,7 +2,7 @@
 
 [Accueil](../README.md) · [Guide détaillé](Guide-des-livrables.md)
 
-Réponds à voix haute en français, puis ouvre la réponse. Les questions reprennent les échanges de travail des livrables 1 à 5. Les formulations sont corrigées et regroupées par thème.
+Réponds à voix haute en français, puis ouvre la réponse. Les questions reprennent les échanges de travail des livrables 1 à 8. Les formulations sont corrigées et regroupées par thème.
 
 🔵 Domaine · 🟣 Cas d’utilisation · 🟠 Port · 🟡 Adaptateur · ⚫ Composition
 
@@ -777,7 +777,7 @@ Elles pointent vers le contrat. Le verbe « utilise » indique qui demande le se
 
 ## 7. Livrable 5 — Premiers pas en Python
 
-[Diagrammes et exercice en cours](Livrable-5.md)
+[Diagrammes et implémentation](Livrable-5.md)
 
 *Pista · Predice el resultado antes de abrir cada respuesta.*
 
@@ -1004,3 +1004,118 @@ Le champ status utilise l’énumération OrderStatus. transaction_id est un tex
 Recevoir les données, demander au domaine de créer et valider la commande puis demander sa sauvegarde. Aucun débit n’est demandé à cette étape.
 
 </details>
+
+## Démonstration et révision finale
+
+<details>
+<summary>135. Pourquoi CreateOrder appelle-t-il get avant save ?</summary>
+
+Pour éviter de remplacer une commande qui possède déjà cet identifiant.
+
+</details>
+
+<details>
+<summary>136. Qui crée le dépôt mémoire ?</summary>
+
+La fonction build dans bootstrap.py. Elle partage le même dépôt entre les cas d’utilisation.
+
+</details>
+
+<details>
+<summary>137. Pourquoi conserver le résultat de cancel() ?</summary>
+
+La commande est gelée. La méthode retourne une nouvelle version.
+
+</details>
+
+<details>
+<summary>138. Comment consulter le détail des articles ?</summary>
+
+L’action get renvoie les lignes. L’action list renvoie des résumés.
+
+</details>
+
+<details>
+<summary>139. Pourquoi comparer le montant reçu au total ?</summary>
+
+Le montant envoyé peut être erroné. La commande fournit le total de référence.
+
+</details>
+
+<details>
+<summary>140. Que prouve le compteur après deux clics ?</summary>
+
+Deux demandes avec K1 ont donné un seul débit simulé.
+
+</details>
+
+<details>
+<summary>141. Que signifie 202 ici ?</summary>
+
+Une vérification ou une sauvegarde reste à effectuer. Il faut conserver la clé.
+
+</details>
+
+<details>
+<summary>142. Que signifie 503 en lecture ?</summary>
+
+Le dépôt est indisponible. Le prestataire de paiement n’a pas été appelé.
+
+</details>
+
+<details>
+<summary>143. Pourquoi bloquer une annulation pendant une vérification ?</summary>
+
+Le débit peut déjà avoir eu lieu même si le dépôt affiche encore CREATED.
+
+</details>
+
+<details>
+<summary>144. Comment tester une réponse perdue ?</summary>
+
+Le mode timeout mémorise le reçu puis lève une exception. La même clé retrouve le reçu.
+
+</details>
+
+<details>
+<summary>145. Que protège le verrou ?</summary>
+
+Les paiements et annulations qui partagent le journal dans cette instance.
+
+</details>
+
+<details>
+<summary>146. Que perd-on en quittant la démonstration ?</summary>
+
+Les commandes, le journal et les reçus simulés.
+
+</details>
+
+<details>
+<summary>147. Pourquoi le test de refus affiche-t-il OK ?</summary>
+
+Il vérifie que l’annulation échoue et que la commande reste PAID.
+
+</details>
+
+<details>
+<summary>148. Quel test protège la direction des dépendances ?</summary>
+
+test_dependances inspecte les imports du domaine et de l’application.
+
+</details>
+
+<details>
+<summary>149. Que faut-il vérifier avec PostgreSQL ?</summary>
+
+La relecture durable, les transactions, les contraintes et les écritures concurrentes.
+
+</details>
+
+<details>
+<summary>150. Comment reprendre après un arrêt en production ?</summary>
+
+Retrouver la tentative durable et vérifier le reçu chez le fournisseur avant de finaliser la commande.
+
+</details>
+

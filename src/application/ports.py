@@ -48,3 +48,19 @@ class PayOrderResponse:
 class PayOrderUseCase(Protocol):
     def execute(self, command: PayOrderCommand) -> PayOrderResponse:
         ...
+
+
+class OrderNotFound(Exception):
+    """Aucune commande ne correspond à cet identifiant."""
+
+
+class PersistenceError(Exception):
+    """Le dépôt est indisponible."""
+
+
+class PaymentUnavailable(Exception):
+    """Le prestataire n’a pas accepté la demande de débit."""
+
+
+class PendingPayment(Exception):
+    """La demande nécessite une vérification ou une reprise."""

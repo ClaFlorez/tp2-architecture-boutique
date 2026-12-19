@@ -1,8 +1,8 @@
 # Livrable 5 — Implémentation minimale en Python
 
-**En cours** · [Accueil](../README.md) · [Questions à partir de 103](Questions-reponses.md#python)
+[Accueil](../README.md) · [Questions à partir de 103](Questions-reponses.md#python)
 
-Le domaine et les trois contrats sont écrits. Les cas d’utilisation, les adaptateurs et la composition restent à programmer. Les schémas montrent aussi ces composants prévus.
+Les cinq opérations passent par une fonction d’entrée locale. Les diapositives 1 à 5 du [support](Livrables-5-8-Claudia-Florez.pdf) illustrent leur fonctionnement.
 
 🔵 Domaine · 🟣 Application · 🟠 Port · 🟡 Adaptateur · ⚫ Composition
 
@@ -55,9 +55,7 @@ SHIPPED et DELIVERED sont reconnus. L’expédition et la livraison ne font pas 
 
 ### Encapsulation et immuabilité
 
-Le constructeur explicite copie la liste reçue dans `_items` et appelle lui-même `__post_init__()`. La propriété `items` retourne un tuple. On peut consulter ses éléments sans y ajouter directement une ligne. Chaque `OrderItem` utilise aussi `frozen=True` pour empêcher une affectation comme `article.quantity = 50`.
-
-**Limite à revoir.** La validation de l’état intervient à la construction. Une affectation directe à `status` reste possible et le préfixe de `_items` signale un usage interne par convention. Il reste à empêcher les modifications directes d’une commande annulée avant de déclarer le modèle terminé.
+Order et OrderItem sont des dataclasses gelées. Le constructeur généré appelle __post_init__ et les lignes sont converties en tuple. Chaque transition produit une nouvelle valeur. Il faut donc conserver le résultat de `commande = commande.cancel()`.
 
 ## 3. Ports et objets échangés
 
@@ -112,36 +110,26 @@ flowchart TD
 
 Pour ORD-1042, le montant de 89,90 $ est représenté par 8990 cents. La demande contient la clé PAY-1042-01. La confirmation du prestataire indique le résultat et une référence comme TXN-789456. La réponse de l’application ajoute l’identifiant, l’état et le montant.
 
-## 5. Point de reprise — CreateOrder
+## 5. Création avec CreateOrder
 
 ![Schéma de CreateOrder fourni par Claudia](diagrammes/L5-CreateOrder.webp)
 
 Le contrôleur transmet les données. CreateOrder demande au domaine de créer et valider la commande, puis demande sa sauvegarde. Le paiement est une opération séparée.
 
-**Exercice en cours.** Quel type choisir pour pouvoir changer de stockage sans réécrire ce cas d’utilisation ? Compléter le constructeur dans le futur fichier `src/application/create_order.py`.
+[CreateOrder](../src/application/create_order.py) reçoit un `OrderRepository`. Il vérifie aussi que l’identifiant est disponible avec get() avant de sauvegarder. Cette vérification supplémentaire protège une commande existante dans la démonstration séquentielle. En base, une contrainte unique reste nécessaire.
 
-```python
-class CreateOrder:
-    def __init__(self, repository: ______):
-        self.repository = repository
-```
+## 6. Essai dans PowerShell
 
-## 6. Essai local dans PowerShell
+Lancer `python demo.py` depuis la racine. La [fonction handle](../src/adapters/http_controller.py) reçoit une action et un dictionnaire JSON déjà décodé. Elle renvoie un code et des données sans démarrer de serveur.
 
-Depuis la racine du dépôt, avec Python 3.10 ou plus récent, lancer `python`, puis saisir les lignes suivantes.
+| Action | Cas d’utilisation | Appels sur le chemin nominal |
+|---|---|---|
+| create | CreateOrder | Construction, get pour vérifier l’absence, save |
+| get | GetOrder | get et restitution des articles |
+| list | ListOrders | Validation du filtre puis list |
+| pay | PayOrder | get, validation, charge, mark_as_paid, save |
+| cancel | CancelOrder | get, cancel, save |
 
-```python
-from src.domain.order import Order, OrderItem
+[build()](../src/composition/bootstrap.py) fournit à tous les cas le même [dépôt](../src/adapters/memory_order_repository.py). [PayOrder](../src/application/pay_order.py) reçoit aussi le [faux prestataire](../src/adapters/fake_payment_gateway.py). Un verrou partagé avec CancelOrder protège les opérations de paiement et d’annulation dans cette instance. Le journal mémorise les paiements incertains et les reçus en attente de sauvegarde. Il disparaît à la fermeture.
 
-clavier = OrderItem("P001", "Clavier", 2, 3000)
-souris = OrderItem("P002", "Souris", 1, 1500)
-ecran = OrderItem("P003", "Écran", 1, 12000)
-commande = Order("ORD-EXEMPLE", [clavier, souris, ecran])
-print(commande.total())          # 19500
-print(commande.can_pay())        # True
-commande.cancel()
-print(commande.status.value)     # CANCELLED
-print(commande.can_pay())        # False
-```
-
-Pour vérifier la protection, essayer ensuite `commande.add_item(souris)`. Une exception ValueError est attendue. Terminer avec `exit()`.
+[Suite • Tests](Livrable-6.md)

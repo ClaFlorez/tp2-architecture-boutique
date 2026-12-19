@@ -2,17 +2,37 @@
 
 **Claudia Florez** · Travaux pratiques en architecture hexagonale
 
+## Démonstration locale
+
+Extraire le ZIP et ouvrir PowerShell dans le dossier contenant `demo.py`. Utiliser Python 3.10 ou plus récent. Aucune dépendance à installer.
+
+```powershell
+python demo.py
+python -m unittest discover -v
+```
+
+Sous Windows, si la commande Python s’appelle `py`, remplacer `python` par `py`. Chaque lancement recrée un dépôt vide. Les paiements sont simulés.
+
+**[Présentation des livrables 5 à 8 en PDF](docs/Livrables-5-8-Claudia-Florez.pdf)** · [PowerPoint](docs/Livrables-5-8-Claudia-Florez.pptx) · [Texte pour l’oral](docs/Livrable-8.md)
+
+| Livrable | Contenu |
+|---|---|
+| [5. Implémentation](docs/Livrable-5.md) | Cinq opérations, ports, adaptateurs et composition |
+| [6. Vérification](docs/Livrable-6.md) | 22 tests automatisés |
+| [7. Remplacement](docs/Livrable-7.md) | Migration proposée vers PostgreSQL et un prestataire de paiement |
+| [8. Présentation](docs/Livrable-8.md) | Démonstration guidée en six minutes |
+
 ## Objectif
 
 Concevoir un module de gestion des commandes dont les règles métier restent indépendantes de l’interface, du stockage et du fournisseur de paiement.
 
-Le module devra permettre de créer une commande, de la consulter par identifiant, de lister les commandes par état, de payer une commande et de l’annuler lorsque son état le permet.
+Le module permet de créer une commande, de la consulter par identifiant, de lister les commandes par état, de payer une commande et de l’annuler lorsque son état le permet.
 
 ## Dossier de conception
 
-**[Réviser les livrables 1 à 5 • 134 questions et réponses](docs/Questions-reponses.md)**
+**[Réviser les livrables 1 à 8 • 150 questions et réponses](docs/Questions-reponses.md)**
 
-Cliquez sur une question pour afficher sa réponse. Les sept sections couvrent les règles métier, les responsabilités, les diagrammes, le paiement, les pannes, les contrats et les premières classes Python.
+Cliquez sur une question pour afficher sa réponse. Les sections couvrent les règles métier, les responsabilités, les diagrammes, le paiement, les pannes, les contrats et les classes Python, les tests et la démonstration.
 
 [Lire le guide détaillé des livrables](docs/Guide-des-livrables.md)
 
@@ -45,9 +65,9 @@ Le scénario suit le paiement de **89,90 $** pour la commande **ORD-1042**, de l
 
 ![Les trois contrats et leurs dépendances](docs/diagrammes/L4-1.png)
 
-### 5. Implémentation minimale — en cours
+### 5. Implémentation minimale
 
-[Reprendre CreateOrder et revoir les cinq schémas](docs/Livrable-5.md) · [Révision Python](docs/Questions-reponses.md#python)
+[Revoir les cinq schémas et le code](docs/Livrable-5.md) · [Révision Python](docs/Questions-reponses.md#python)
 
 [Code du domaine](src/domain/order.py) · [Ports et objets échangés](src/application/ports.py)
 
@@ -57,7 +77,7 @@ Le scénario suit le paiement de **89,90 $** pour la commande **ORD-1042**, de l
 - [x] 2. Diagramme d’architecture
 - [x] 3. Parcours d’une commande
 - [x] 4. Contrats et dépendances
-- [ ] 5. Implémentation minimale
-- [ ] 6. Tests d’architecture et de comportement
-- [ ] 7. Remplacement d’un adaptateur
-- [ ] 8. Présentation
+- [x] 5. Implémentation minimale
+- [x] 6. Tests d’architecture et de comportement
+- [x] 7. Remplacement d’un adaptateur
+- [x] 8. Présentation
