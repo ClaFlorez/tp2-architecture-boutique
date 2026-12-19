@@ -10,11 +10,11 @@ Le module devra permettre de créer une commande, de la consulter par identifian
 
 ## Dossier de conception
 
-**[Réviser les livrables 1 à 4 • 102 questions et réponses](docs/Questions-reponses.md)**
+**[Réviser les livrables 1 à 5 • 134 questions et réponses](docs/Questions-reponses.md)**
 
-Cliquez sur une question pour afficher sa réponse. Les six sections couvrent les règles métier, les responsabilités, les diagrammes, le paiement, les pannes et les contrats.
+Cliquez sur une question pour afficher sa réponse. Les sept sections couvrent les règles métier, les responsabilités, les diagrammes, le paiement, les pannes, les contrats et les premières classes Python.
 
-[Lire le guide détaillé des quatre livrables](docs/Guide-des-livrables.md)
+[Lire le guide détaillé des livrables](docs/Guide-des-livrables.md)
 
 | Livrable | Document | Version modifiable |
 |---|---|---|
@@ -23,7 +23,7 @@ Cliquez sur une question pour afficher sa réponse. Les six sections couvrent le
 | 3. Parcours d’une commande | [PDF](docs/Livrable-3-Claudia-Florez.pdf) | [PowerPoint](docs/Livrable-3-Claudia-Florez.pptx) |
 | 4. Contrats et dépendances | [PDF](docs/Livrable-4-Claudia-Florez.pdf) | [PowerPoint](docs/Livrable-4-Claudia-Florez.pptx) |
 
-Les quatre premiers livrables décrivent la conception. L’implémentation et les tests restent à réaliser.
+Les quatre premiers livrables décrivent la conception. Le livrable 5 est en cours.
 
 ### 1. Carte des responsabilités
 
@@ -45,6 +45,12 @@ Le scénario suit le paiement de **89,90 $** pour la commande **ORD-1042**, de l
 
 ![Les trois contrats et leurs dépendances](docs/diagrammes/L4-1.png)
 
+### 5. Implémentation minimale — en cours
+
+[Reprendre CreateOrder et revoir les cinq schémas](docs/Livrable-5.md) · [Révision Python](docs/Questions-reponses.md#python)
+
+[Code du domaine](src/domain/order.py) · [Ports et objets échangés](src/application/ports.py)
+
 ## Avancement
 
 - [x] 1. Carte des responsabilités
@@ -55,4 +61,3 @@ Le scénario suit le paiement de **89,90 $** pour la commande **ORD-1042**, de l
 - [ ] 6. Tests d’architecture et de comportement
 - [ ] 7. Remplacement d’un adaptateur
 - [ ] 8. Présentation
-

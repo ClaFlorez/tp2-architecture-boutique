@@ -1,4 +1,4 @@
-# Gestion des commandes • Guide des livrables 1 à 4
+# Gestion des commandes • Guide des livrables 1 à 5
 
 Claudia Florez · [Retour au projet](../README.md)
 
@@ -91,3 +91,9 @@ Un client demande à payer **89,90 $**. Le scénario décrit le comportement att
 
 Le livrable 4 précise le diagramme du livrable 2 en introduisant le port d’entrée proposé `PayOrderUseCase`. Le contrôleur appelle le cas d’utilisation à travers cette interface. Les deux ports de sortie restent inchangés.
 
+
+## 5. Implémentation minimale — en cours
+
+[Revoir les schémas et essayer le domaine en Python](Livrable-5.md) · [Questions 103 à 134](Questions-reponses.md#python)
+
+Prochaine étape : compléter le constructeur de CreateOrder.

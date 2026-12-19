@@ -2,11 +2,11 @@
 
 [Accueil](../README.md) · [Guide détaillé](Guide-des-livrables.md)
 
-Réponds à voix haute en français, puis ouvre la réponse. Les questions reprennent les échanges de travail des livrables 1 à 4. Les formulations sont corrigées et regroupées par thème.
+Réponds à voix haute en français, puis ouvre la réponse. Les questions reprennent les échanges de travail des livrables 1 à 5. Les formulations sont corrigées et regroupées par thème.
 
 🔵 Domaine · 🟣 Cas d’utilisation · 🟠 Port · 🟡 Adaptateur · ⚫ Composition
 
-[1. Règles métier](#metier) · [2. Responsabilités](#roles) · [3. Diagrammes](#diagrammes) · [4. Paiement](#paiement) · [5. Pannes](#pannes) · [6. Contrats et dépendances](#contrats)
+[1. Règles métier](#metier) · [2. Responsabilités](#roles) · [3. Diagrammes](#diagrammes) · [4. Paiement](#paiement) · [5. Pannes](#pannes) · [6. Contrats et dépendances](#contrats) · [7. Python](#python)
 
 <a id="metier"></a>
 
@@ -772,3 +772,235 @@ Elles pointent vers le contrat. Le verbe « utilise » indique qui demande le se
 </details>
 
 
+
+<a id="python"></a>
+
+## 7. Livrable 5 — Premiers pas en Python
+
+[Diagrammes et exercice en cours](Livrable-5.md)
+
+*Pista · Predice el resultado antes de abrir cada respuesta.*
+
+<details>
+<summary>103. Quelle différence entre Order et OrderItem ?</summary>
+
+Order représente la commande complète. OrderItem représente une ligne, éventuellement de plusieurs unités.
+
+</details>
+
+<details>
+<summary>104. Quel type choisir pour les quatre champs d’un article ?</summary>
+
+product_id et name sont des str. quantity et unit_price sont des int. Le prix est en cents.
+
+</details>
+
+<details>
+<summary>105. À quoi sert @dataclass ?</summary>
+
+Il génère notamment un constructeur par défaut à partir des champs déclarés. Avec init=False, on écrit le constructeur soi-même.
+
+</details>
+
+<details>
+<summary>106. Pourquoi utiliser self.quantity ?</summary>
+
+self désigne l’instance courante. La formule réutilise les valeurs de chaque objet.
+
+</details>
+
+<details>
+<summary>107. Quelle condition rejette −2 et 0 ?</summary>
+
+self.quantity <= 0. Le test strictement inférieur à zéro laisserait passer 0.
+
+</details>
+
+<details>
+<summary>108. Que fait raise ValueError ?</summary>
+
+Il interrompt le traitement normal et transmet une exception au code appelant. Le message pourra être présenté par l’interface.
+
+</details>
+
+<details>
+<summary>109. Pourquoi vérifier les quantités dans le domaine ?</summary>
+
+La règle s’applique aussi lorsque la commande est créée sans interface graphique.
+
+</details>
+
+<details>
+<summary>110. Que vaut le sous-total de trois articles à 2500 cents ?</summary>
+
+7500 cents, soit 75,00 $. Le calcul est self.quantity * self.unit_price.
+
+</details>
+
+<details>
+<summary>111. Comment calculer le total sans répéter la multiplication ?</summary>
+
+Utiliser sum(item.subtotal() for item in self.items). Le résultat de notre exemple est 19500 cents.
+
+</details>
+
+<details>
+<summary>112. Que signifie if not self.items ?</summary>
+
+La collection est vide. La création doit être refusée.
+
+</details>
+
+<details>
+<summary>113. Pourquoi utiliser OrderStatus.CREATED ?</summary>
+
+Il s’agit du membre de l’énumération choisi par défaut. Le texte "CREATED" doit être converti avant d’être fourni au constructeur actuel.
+
+</details>
+
+<details>
+<summary>114. Une annotation de type suffit-elle à refuser un état inconnu ?</summary>
+
+Non. La validation du constructeur utilise isinstance. Elle ne protège pas automatiquement les affectations ultérieures.
+
+</details>
+
+<details>
+<summary>115. Quelle différence entre == et = ?</summary>
+
+Le premier compare deux valeurs. Le second affecte une valeur.
+
+</details>
+
+<details>
+<summary>116. Que fait if not self.can_pay() ?</summary>
+
+Le bloc de refus est exécuté si la commande ne peut pas être payée.
+
+</details>
+
+<details>
+<summary>117. Quel est l’état avant et après cancel() ?</summary>
+
+La transition autorisée va de CREATED à CANCELLED, avec deux L.
+
+</details>
+
+<details>
+<summary>118. Pourquoi renvoyer un tuple plutôt que la liste interne ?</summary>
+
+Le tuple ne possède pas de méthode append(). Les ajouts passent par add_item() dans l’interface publique.
+
+</details>
+
+<details>
+<summary>119. Un tuple protège-t-il les attributs de chaque article ?</summary>
+
+Non. La structure du tuple est immuable. Les objets qu’il contient pourraient rester modifiables.
+
+</details>
+
+<details>
+<summary>120. Que fait frozen=True sur OrderItem ?</summary>
+
+Une affectation directe à quantity lève FrozenInstanceError. Pour changer la quantité, il faudrait créer une nouvelle ligne et autoriser son remplacement dans Order.
+
+</details>
+
+<details>
+<summary>121. Peut-on remplacer une ligne après annulation ?</summary>
+
+Non. Même avec un nouvel objet, remplacer une ligne modifierait la commande annulée.
+
+</details>
+
+<details>
+<summary>122. Pourquoi copier la liste reçue par le constructeur ?</summary>
+
+Pour qu’une modification ultérieure de la liste d’origine ne change pas les lignes conservées dans la commande.
+
+</details>
+
+<details>
+<summary>123. Quel est le rôle de Protocol et des trois points ?</summary>
+
+Protocol décrit les opérations attendues. Les trois points laissent le corps de la méthode à écrire dans l’implémentation.
+
+</details>
+
+<details>
+<summary>124. Pourquoi get() retourne-t-il Order et non OrderStatus ?</summary>
+
+Le cas d’utilisation a besoin de la commande complète, notamment de ses articles, de son état et de son total.
+
+</details>
+
+<details>
+<summary>125. Que signifie save(self, order: Order) -> None ?</summary>
+
+order est le paramètre, Order son type et None indique qu’aucune valeur utile n’est renvoyée. Les majuscules comptent.
+
+</details>
+
+<details>
+<summary>126. Que retourne list() sans argument ?</summary>
+
+Toutes les commandes. Un filtre PAID ou CANCELLED limite le résultat à cet état.
+
+</details>
+
+<details>
+<summary>127. Quels types attend charge() ?</summary>
+
+str pour l’identifiant, int pour le montant en cents et str pour la clé d’idempotence.
+
+</details>
+
+<details>
+<summary>128. Pourquoi écrire confirmed: bool plutôt que confirmed: True ?</summary>
+
+bool désigne le type. True est une valeur possible lors de la construction de l’objet.
+
+</details>
+
+<details>
+<summary>129. Quelle différence entre immuabilité et idempotence ?</summary>
+
+L’immuabilité limite la modification d’un objet. L’idempotence évite un effet supplémentaire lors de la répétition d’une même opération.
+
+</details>
+
+<details>
+<summary>130. Qui construit PayOrderCommand ?</summary>
+
+HttpController transforme les données reçues en une instruction contenant order_id, amount et idempotency_key.
+
+</details>
+
+<details>
+<summary>131. Que renvoie le fournisseur à travers charge() ?</summary>
+
+PaymentResult avec confirmed et transaction_id. La référence est une chaîne comme TXN-789456.
+
+</details>
+
+<details>
+<summary>132. Que reçoit et retourne execute() ?</summary>
+
+PayOrderCommand en entrée, PayOrderResponse en sortie. La réponse contient order_id, status, amount et transaction_id.
+
+</details>
+
+<details>
+<summary>133. Pourquoi PayOrderResponse contient-il OrderStatus et str ?</summary>
+
+Le champ status utilise l’énumération OrderStatus. transaction_id est un texte, comme order_id.
+
+</details>
+
+<details>
+<summary>134. Quelles sont les responsabilités de CreateOrder ?</summary>
+
+Recevoir les données, demander au domaine de créer et valider la commande puis demander sa sauvegarde. Aucun débit n’est demandé à cette étape.
+
+</details>
